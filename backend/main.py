@@ -48,9 +48,6 @@ def create_project(project: ProjectCreate, session: Session = Depends(get_sessio
 
 @app.post("/projects/{project_id}/zones", response_model=Zone)
 def create_zone(project_id: UUID, zone: ZoneCreate, session: Session = Depends(get_session)):
-    # ZoneCreate does not have project_id, but Zone does.
-    # model_validate fails because project_id is missing.
-    # We should create dict and add project_id.
     zone_data = zone.model_dump()
     zone_data["project_id"] = project_id
     db_zone = Zone.model_validate(zone_data)
@@ -69,6 +66,8 @@ def create_contractor(contractor: ContractorCreate, session: Session = Depends(g
 
 @app.post("/work-items", response_model=WorkItem)
 def create_work_item(work_item: WorkItemCreate, session: Session = Depends(get_session)):
+    if work_item.start_date > work_item.end_date:
+        raise HTTPException(status_code=400, detail="Start date cannot be after end date")
     db_work_item = WorkItem.model_validate(work_item)
     session.add(db_work_item)
     session.commit()
