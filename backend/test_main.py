@@ -89,3 +89,30 @@ def test_full_workflow(client):
     # Status should be Ahead.
     assert data["status"] == "Ahead"
     assert data["actual_cumulative"] == 10.0
+
+def test_work_item_date_validation(client):
+    # Setup dependencies
+    project_res = client.post("/projects", json={"name": "Test Tower"})
+    project_id = project_res.json()["id"]
+    zone_res = client.post(f"/projects/{project_id}/zones", json={"name": "Zone A"})
+    zone_id = zone_res.json()["id"]
+    contractor_res = client.post("/contractors", json={"name": "BuildCorp"})
+    contractor_id = contractor_res.json()["id"]
+
+    # Try creating work item with start_date > end_date
+    start_date = (date.today() + timedelta(days=10)).isoformat()
+    end_date = date.today().isoformat()
+
+    res = client.post("/work-items", json={
+        "project_id": project_id,
+        "zone_id": zone_id,
+        "contractor_id": contractor_id,
+        "work_type_name": "Invalid Dates",
+        "planned_volume": 100.0,
+        "unit": "m2",
+        "start_date": start_date,
+        "end_date": end_date
+    })
+
+    assert res.status_code == 400
+    assert res.json()["detail"] == "Start date cannot be after end date"
