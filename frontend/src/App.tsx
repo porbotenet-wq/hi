@@ -1,26 +1,23 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
-import ContractorView from './ContractorView';
-import ManagerDashboard from './ManagerDashboard';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import Layout from './components/Layout';
+import Dashboard from './pages/Dashboard';
+import Contractors from './pages/Contractors';
+import Reports from './pages/Reports';
 
-function App() {
+const App: React.FC = () => {
   return (
-    <Router>
-      <div className="min-h-screen bg-gray-50 text-gray-900">
-        <nav className="bg-white border-b p-4 mb-4 flex gap-4 shadow-sm">
-          <Link to="/" className="font-bold text-blue-600">Home</Link>
-          <Link to="/contractor">Contractor (Mobile)</Link>
-          <Link to="/manager">Manager (Dash)</Link>
-        </nav>
-
-        <Routes>
-          <Route path="/" element={<div className="p-4">Select a role above to start demo.</div>} />
-          <Route path="/contractor" element={<ContractorView />} />
-          <Route path="/manager" element={<ManagerDashboard />} />
-        </Routes>
-      </div>
-    </Router>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Layout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="contractors" element={<Contractors />} />
+          <Route path="reports" element={<Reports />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   );
-}
+};
 
 export default App;
