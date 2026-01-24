@@ -39,6 +39,12 @@ def test_full_workflow(client):
     assert project_res.status_code == 200
     project_id = project_res.json()["id"]
 
+    # Verify GET /projects
+    projects_res = client.get("/projects")
+    assert projects_res.status_code == 200
+    assert len(projects_res.json()) >= 1
+    assert any(p["id"] == project_id for p in projects_res.json())
+
     # 2. Setup Zone
     zone_res = client.post(f"/projects/{project_id}/zones", json={"name": "Zone A"})
     zone_id = zone_res.json()["id"]
@@ -46,6 +52,12 @@ def test_full_workflow(client):
     # 3. Setup Contractor
     contractor_res = client.post("/contractors", json={"name": "BuildCorp"})
     contractor_id = contractor_res.json()["id"]
+
+    # Verify GET /contractors
+    contractors_res = client.get("/contractors")
+    assert contractors_res.status_code == 200
+    assert len(contractors_res.json()) >= 1
+    assert any(c["id"] == contractor_id for c in contractors_res.json())
 
     # 4. Create Work Item (Plan)
     start_date = date.today().isoformat()
