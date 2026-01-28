@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import axios from "axios";
 
 // API Base URL
@@ -58,6 +58,8 @@ const ContractorView = () => {
   return (
     <div className="p-4 max-w-md mx-auto">
       <h1 className="text-xl font-bold mb-4">Contractor Portal</h1>
+
+      {loading && <div className="text-gray-500 mb-4">Loading works...</div>}
 
       {!works.length && (
         <div className="mb-4">

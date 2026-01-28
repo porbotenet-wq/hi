@@ -46,6 +46,10 @@ def create_project(project: ProjectCreate, session: Session = Depends(get_sessio
     session.refresh(db_project)
     return db_project
 
+@app.get("/projects", response_model=List[Project])
+def get_projects(session: Session = Depends(get_session)):
+    return session.exec(select(Project)).all()
+
 @app.post("/projects/{project_id}/zones", response_model=Zone)
 def create_zone(project_id: UUID, zone: ZoneCreate, session: Session = Depends(get_session)):
     # ZoneCreate does not have project_id, but Zone does.
@@ -67,6 +71,10 @@ def create_contractor(contractor: ContractorCreate, session: Session = Depends(g
     session.refresh(db_contractor)
     return db_contractor
 
+@app.get("/contractors", response_model=List[Contractor])
+def get_contractors(session: Session = Depends(get_session)):
+    return session.exec(select(Contractor)).all()
+
 @app.post("/work-items", response_model=WorkItem)
 def create_work_item(work_item: WorkItemCreate, session: Session = Depends(get_session)):
     db_work_item = WorkItem.model_validate(work_item)
@@ -74,6 +82,10 @@ def create_work_item(work_item: WorkItemCreate, session: Session = Depends(get_s
     session.commit()
     session.refresh(db_work_item)
     return db_work_item
+
+@app.get("/work-items", response_model=List[WorkItem])
+def get_work_items(session: Session = Depends(get_session)):
+    return session.exec(select(WorkItem)).all()
 
 @app.get("/contractors/{contractor_id}/works", response_model=List[WorkItem])
 def get_contractor_works(contractor_id: UUID, session: Session = Depends(get_session)):
