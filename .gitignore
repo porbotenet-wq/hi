@@ -20,3 +20,4 @@ build/
 # Database
 *.db
 *.sqlite3
+*.log

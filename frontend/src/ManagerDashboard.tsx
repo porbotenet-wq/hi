@@ -1,8 +1,15 @@
-import React, { useState } from "react";
+import { useState, useEffect } from "react";
 import axios from "axios";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 const API_URL = "";
+
+interface WorkItem {
+  id: string;
+  work_type_name: string;
+  planned_volume: number;
+  unit: string;
+}
 
 interface Analysis {
   planned_cumulative: number;
@@ -15,8 +22,21 @@ interface Analysis {
 
 const ManagerDashboard = () => {
   const [workItemId, setWorkItemId] = useState("");
+  const [workItems, setWorkItems] = useState<WorkItem[]>([]);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchWorkItems = async () => {
+      try {
+        const res = await axios.get(`${API_URL}/work-items`);
+        setWorkItems(res.data);
+      } catch (err) {
+        console.error("Failed to fetch work items", err);
+      }
+    };
+    fetchWorkItems();
+  }, []);
 
   const fetchAnalysis = async () => {
     try {
@@ -35,13 +55,18 @@ const ManagerDashboard = () => {
       <h1 className="text-xl font-bold mb-4">Manager Dashboard</h1>
 
       <div className="mb-6 flex gap-2">
-        <input
-          type="text"
+        <select
           className="border p-2 rounded flex-1"
           value={workItemId}
           onChange={(e) => setWorkItemId(e.target.value)}
-          placeholder="Work Item ID..."
-        />
+        >
+          <option value="">Select Work Item...</option>
+          {workItems.map((wi) => (
+            <option key={wi.id} value={wi.id}>
+              {wi.work_type_name} ({wi.planned_volume} {wi.unit})
+            </option>
+          ))}
+        </select>
         <button
           onClick={fetchAnalysis}
           className="bg-indigo-600 text-white px-4 py-2 rounded"
