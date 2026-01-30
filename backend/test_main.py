@@ -89,3 +89,43 @@ def test_full_workflow(client):
     # Status should be Ahead.
     assert data["status"] == "Ahead"
     assert data["actual_cumulative"] == 10.0
+
+def test_list_endpoints(client):
+    # Initial lists should be empty
+    assert client.get("/projects").json() == []
+    assert client.get("/contractors").json() == []
+    assert client.get("/work-items").json() == []
+
+    # Create Entities
+    client.post("/projects", json={"name": "P1"})
+    client.post("/contractors", json={"name": "C1"})
+
+    # We need full hierarchy for work item
+    p_id = client.get("/projects").json()[0]["id"]
+    z_res = client.post(f"/projects/{p_id}/zones", json={"name": "Z1"})
+    z_id = z_res.json()["id"]
+    c_id = client.get("/contractors").json()[0]["id"]
+
+    client.post("/work-items", json={
+        "project_id": p_id,
+        "zone_id": z_id,
+        "contractor_id": c_id,
+        "work_type_name": "W1",
+        "planned_volume": 10,
+        "unit": "m",
+        "start_date": date.today().isoformat(),
+        "end_date": date.today().isoformat()
+    })
+
+    # Check lists again
+    projects = client.get("/projects").json()
+    assert len(projects) == 1
+    assert projects[0]["name"] == "P1"
+
+    contractors = client.get("/contractors").json()
+    assert len(contractors) == 1
+    assert contractors[0]["name"] == "C1"
+
+    work_items = client.get("/work-items").json()
+    assert len(work_items) == 1
+    assert work_items[0]["work_type_name"] == "W1"
