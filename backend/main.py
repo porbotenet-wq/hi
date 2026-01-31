@@ -38,6 +38,18 @@ def on_startup():
 
 # --- Endpoints ---
 
+@app.get("/projects", response_model=List[Project])
+def get_projects(session: Session = Depends(get_session)):
+    return session.exec(select(Project)).all()
+
+@app.get("/contractors", response_model=List[Contractor])
+def get_contractors(session: Session = Depends(get_session)):
+    return session.exec(select(Contractor)).all()
+
+@app.get("/work-items", response_model=List[WorkItem])
+def get_work_items(session: Session = Depends(get_session)):
+    return session.exec(select(WorkItem)).all()
+
 @app.post("/projects", response_model=Project)
 def create_project(project: ProjectCreate, session: Session = Depends(get_session)):
     db_project = Project.model_validate(project)
