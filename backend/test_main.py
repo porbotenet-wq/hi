@@ -89,3 +89,52 @@ def test_full_workflow(client):
     # Status should be Ahead.
     assert data["status"] == "Ahead"
     assert data["actual_cumulative"] == 10.0
+
+def test_list_endpoints(client):
+    # Create entities
+    client.post("/projects", json={"name": "Project 1"})
+    client.post("/projects", json={"name": "Project 2"})
+
+    client.post("/contractors", json={"name": "Contractor 1"})
+
+    # We need IDs to create work items, so capture them
+    p_res = client.post("/projects", json={"name": "Project 3"})
+    p_id = p_res.json()["id"]
+
+    z_res = client.post(f"/projects/{p_id}/zones", json={"name": "Zone 1"})
+    z_id = z_res.json()["id"]
+
+    c_res = client.post("/contractors", json={"name": "Contractor 2"})
+    c_id = c_res.json()["id"]
+
+    client.post("/work-items", json={
+        "project_id": p_id,
+        "zone_id": z_id,
+        "contractor_id": c_id,
+        "work_type_name": "Work 1",
+        "planned_volume": 100,
+        "unit": "m",
+        "start_date": "2023-01-01",
+        "end_date": "2023-01-10"
+    })
+
+    # Test GET /projects
+    res = client.get("/projects")
+    assert res.status_code == 200
+    projects = res.json()
+    assert len(projects) == 3 # Project 1, 2, 3
+    assert any(p["name"] == "Project 1" for p in projects)
+
+    # Test GET /contractors
+    res = client.get("/contractors")
+    assert res.status_code == 200
+    contractors = res.json()
+    assert len(contractors) == 2 # Contractor 1, 2
+    assert any(c["name"] == "Contractor 1" for c in contractors)
+
+    # Test GET /work-items
+    res = client.get("/work-items")
+    assert res.status_code == 200
+    items = res.json()
+    assert len(items) == 1
+    assert items[0]["work_type_name"] == "Work 1"
