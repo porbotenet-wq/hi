@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
 import axios from "axios";
 
 // API Base URL
@@ -33,7 +34,7 @@ const ContractorView = () => {
     }
   };
 
-  const submitReport = async (e: React.FormEvent) => {
+  const submitReport = async (e: FormEvent) => {
     e.preventDefault();
     if (!selectedWork) return;
 
@@ -59,7 +60,9 @@ const ContractorView = () => {
     <div className="p-4 max-w-md mx-auto">
       <h1 className="text-xl font-bold mb-4">Contractor Portal</h1>
 
-      {!works.length && (
+      {loading && <div>Loading...</div>}
+
+      {!loading && !works.length && (
         <div className="mb-4">
           <label className="block mb-2 text-sm font-medium">Contractor ID</label>
           <div className="flex gap-2">
