@@ -89,3 +89,46 @@ def test_full_workflow(client):
     # Status should be Ahead.
     assert data["status"] == "Ahead"
     assert data["actual_cumulative"] == 10.0
+
+def test_get_lists(client):
+    # 1. Setup Project
+    project_res = client.post("/projects", json={"name": "List Project"})
+    assert project_res.status_code == 200
+
+    # 2. Setup Contractor
+    contractor_res = client.post("/contractors", json={"name": "List Contractor"})
+    assert contractor_res.status_code == 200
+
+    # 3. Setup Work Item (requires Zone)
+    project_id = project_res.json()["id"]
+    contractor_id = contractor_res.json()["id"]
+    zone_res = client.post(f"/projects/{project_id}/zones", json={"name": "Zone L"})
+    zone_id = zone_res.json()["id"]
+
+    work_item_res = client.post("/work-items", json={
+        "project_id": project_id,
+        "zone_id": zone_id,
+        "contractor_id": contractor_id,
+        "work_type_name": "List Work",
+        "planned_volume": 50.0,
+        "unit": "m",
+        "start_date": date.today().isoformat(),
+        "end_date": date.today().isoformat(),
+        "status": "Planned"
+    })
+    assert work_item_res.status_code == 200
+
+    # 4. Verify GET /projects
+    projects_list = client.get("/projects").json()
+    assert len(projects_list) > 0
+    assert any(p["name"] == "List Project" for p in projects_list)
+
+    # 5. Verify GET /contractors
+    contractors_list = client.get("/contractors").json()
+    assert len(contractors_list) > 0
+    assert any(c["name"] == "List Contractor" for c in contractors_list)
+
+    # 6. Verify GET /work-items
+    work_items_list = client.get("/work-items").json()
+    assert len(work_items_list) > 0
+    assert any(w["work_type_name"] == "List Work" for w in work_items_list)
