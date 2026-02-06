@@ -1,7 +1,7 @@
-import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import ContractorView from './ContractorView';
 import ManagerDashboard from './ManagerDashboard';
+import Home from './Home';
 
 function App() {
   return (
@@ -14,7 +14,7 @@ function App() {
         </nav>
 
         <Routes>
-          <Route path="/" element={<div className="p-4">Select a role above to start demo.</div>} />
+          <Route path="/" element={<Home />} />
           <Route path="/contractor" element={<ContractorView />} />
           <Route path="/manager" element={<ManagerDashboard />} />
         </Routes>
