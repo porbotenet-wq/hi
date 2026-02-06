@@ -89,3 +89,54 @@ def test_full_workflow(client):
     # Status should be Ahead.
     assert data["status"] == "Ahead"
     assert data["actual_cumulative"] == 10.0
+
+
+def test_list_endpoints(client):
+    # Create some data
+    client.post("/projects", json={"name": "P1"})
+    client.post("/projects", json={"name": "P2"})
+
+    client.post("/contractors", json={"name": "C1"})
+
+    # We need project ID and zone ID to create work item, but for listing work items
+    # we just need them to exist. Let's reuse the full workflow setup or just create minimal deps.
+    # Minimal deps:
+    p_res = client.post("/projects", json={"name": "P_For_Work"})
+    p_id = p_res.json()["id"]
+    z_res = client.post(f"/projects/{p_id}/zones", json={"name": "Z1"})
+    z_id = z_res.json()["id"]
+    c_res = client.post("/contractors", json={"name": "C_For_Work"})
+    c_id = c_res.json()["id"]
+
+    client.post("/work-items", json={
+        "project_id": p_id,
+        "zone_id": z_id,
+        "contractor_id": c_id,
+        "work_type_name": "W1",
+        "planned_volume": 100.0,
+        "unit": "m2",
+        "start_date": date.today().isoformat(),
+        "end_date": date.today().isoformat(),
+        "status": "Planned"
+    })
+
+    # Test GET /projects
+    res_p = client.get("/projects")
+    assert res_p.status_code == 200
+    projects = res_p.json()
+    assert len(projects) >= 3 # P1, P2, P_For_Work
+    assert any(p["name"] == "P1" for p in projects)
+
+    # Test GET /contractors
+    res_c = client.get("/contractors")
+    assert res_c.status_code == 200
+    contractors = res_c.json()
+    assert len(contractors) >= 2 # C1, C_For_Work
+    assert any(c["name"] == "C1" for c in contractors)
+
+    # Test GET /work-items
+    res_w = client.get("/work-items")
+    assert res_w.status_code == 200
+    work_items = res_w.json()
+    assert len(work_items) >= 1
+    assert work_items[0]["work_type_name"] == "W1"

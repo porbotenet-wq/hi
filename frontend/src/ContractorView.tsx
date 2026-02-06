@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import axios from "axios";
 
 // API Base URL
@@ -79,6 +79,8 @@ const ContractorView = () => {
           </div>
         </div>
       )}
+
+      {loading && <div>Loading tasks...</div>}
 
       {works.length > 0 && !selectedWork && (
         <div>
