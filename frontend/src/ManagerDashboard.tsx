@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import axios from "axios";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
@@ -11,6 +11,8 @@ interface Analysis {
   deviation_percent: number;
   status: string;
   completion_percent: number;
+  forecast_days: number | null;
+  forecast_date: string | null;
 }
 
 const ManagerDashboard = () => {
@@ -80,6 +82,15 @@ const ManagerDashboard = () => {
           <div className="p-4 bg-red-50 border border-red-100 rounded">
             <h3 className="font-semibold text-red-800">Risk Assessment</h3>
             <p>Deviation: {analysis.deviation_volume} ({analysis.deviation_percent}%)</p>
+          </div>
+
+          <div className="p-4 bg-blue-50 border border-blue-100 rounded">
+            <h3 className="font-semibold text-blue-800">Forecast</h3>
+            <p>
+              {analysis.forecast_date
+                ? `Expected completion on ${analysis.forecast_date} (in ${analysis.forecast_days} days)`
+                : "Not enough data to forecast completion date."}
+            </p>
           </div>
 
           <div className="h-64 bg-white border rounded p-4">
