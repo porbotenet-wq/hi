@@ -90,6 +90,12 @@ def test_full_workflow(client):
     assert data["status"] == "Ahead"
     assert data["actual_cumulative"] == 10.0
 
+    # Check Forecast Date
+    # Speed is 10 per day. Remaining volume is 90. Days to complete = 9.
+    assert data["forecast_days"] == 9
+    expected_forecast_date = (date.fromisoformat(start_date) + timedelta(days=9)).isoformat()
+    assert data["forecast_date"] == expected_forecast_date
+
 def test_work_item_date_validation(client):
     # Setup dependencies
     project_res = client.post("/projects", json={"name": "Test Tower"})

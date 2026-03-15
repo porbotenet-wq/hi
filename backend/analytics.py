@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from typing import List, Dict, Any
 from uuid import UUID
 
@@ -52,10 +52,11 @@ def calculate_plan_fact(
 
     if avg_speed > 0:
         days_to_complete = remaining_volume / avg_speed
-        # forecast_date = current_date + timedelta(days=days_to_complete) # simplified
         forecast_days = int(days_to_complete)
+        forecast_date = current_date + timedelta(days=forecast_days)
     else:
         forecast_days = None
+        forecast_date = None
 
     return {
         "planned_cumulative": round(planned_cumulative, 2),
@@ -63,5 +64,7 @@ def calculate_plan_fact(
         "deviation_volume": round(deviation_volume, 2),
         "deviation_percent": round(deviation_percent, 2),
         "status": "Ahead" if deviation_volume >= 0 else "Behind",
-        "completion_percent": round((actual_cumulative / total_planned_volume) * 100, 1) if total_planned_volume else 0
+        "completion_percent": round((actual_cumulative / total_planned_volume) * 100, 1) if total_planned_volume else 0,
+        "forecast_days": forecast_days,
+        "forecast_date": forecast_date.isoformat() if forecast_date else None
     }
