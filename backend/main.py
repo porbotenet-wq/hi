@@ -38,6 +38,12 @@ def on_startup():
 
 # --- Endpoints ---
 
+@app.get("/projects", response_model=List[Project])
+def get_projects(session: Session = Depends(get_session)):
+    statement = select(Project)
+    results = session.exec(statement).all()
+    return results
+
 @app.post("/projects", response_model=Project)
 def create_project(project: ProjectCreate, session: Session = Depends(get_session)):
     db_project = Project.model_validate(project)
@@ -59,6 +65,12 @@ def create_zone(project_id: UUID, zone: ZoneCreate, session: Session = Depends(g
     session.refresh(db_zone)
     return db_zone
 
+@app.get("/contractors", response_model=List[Contractor])
+def get_contractors(session: Session = Depends(get_session)):
+    statement = select(Contractor)
+    results = session.exec(statement).all()
+    return results
+
 @app.post("/contractors", response_model=Contractor)
 def create_contractor(contractor: ContractorCreate, session: Session = Depends(get_session)):
     db_contractor = Contractor.model_validate(contractor)
@@ -66,6 +78,12 @@ def create_contractor(contractor: ContractorCreate, session: Session = Depends(g
     session.commit()
     session.refresh(db_contractor)
     return db_contractor
+
+@app.get("/work-items", response_model=List[WorkItem])
+def get_work_items(session: Session = Depends(get_session)):
+    statement = select(WorkItem)
+    results = session.exec(statement).all()
+    return results
 
 @app.post("/work-items", response_model=WorkItem)
 def create_work_item(work_item: WorkItemCreate, session: Session = Depends(get_session)):

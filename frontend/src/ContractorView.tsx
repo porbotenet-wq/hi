@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
 import axios from "axios";
 
 // API Base URL
@@ -33,7 +34,7 @@ const ContractorView = () => {
     }
   };
 
-  const submitReport = async (e: React.FormEvent) => {
+  const submitReport = async (e: FormEvent) => {
     e.preventDefault();
     if (!selectedWork) return;
 
@@ -73,8 +74,9 @@ const ContractorView = () => {
             <button
               onClick={fetchWorks}
               className="bg-blue-600 text-white px-4 py-2 rounded"
+              disabled={loading}
             >
-              Login
+              {loading ? "Logging in..." : "Login"}
             </button>
           </div>
         </div>
