@@ -1,5 +1,5 @@
 from typing import Optional, List
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from uuid import UUID, uuid4
 from sqlmodel import Field, SQLModel, Relationship
 
@@ -61,7 +61,7 @@ class WorkItem(WorkItemBase, table=True):
 class DailyReport(DailyReportBase, table=True):
     id: UUID = Field(default_factory=uuid4, primary_key=True)
     work_item_id: UUID = Field(foreign_key="workitem.id")
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
     work_item: WorkItem = Relationship(back_populates="reports")
 
