@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from sqlmodel import SQLModel, Session, create_engine, select
@@ -22,7 +23,12 @@ def get_session():
     with Session(engine) as session:
         yield session
 
-app = FastAPI(title="Construction Control Platform")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_db_and_tables()
+    yield
+
+app = FastAPI(title="Construction Control Platform", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -31,10 +37,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-@app.on_event("startup")
-def on_startup():
-    create_db_and_tables()
 
 # --- Endpoints ---
 
