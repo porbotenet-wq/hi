@@ -21,17 +21,18 @@ def get_test_session():
     with Session(engine) as session:
         yield session
 
-app.dependency_overrides[get_session] = get_test_session
+@pytest.fixture(autouse=True)
+def isolate_session_override():
+    app.dependency_overrides[get_session] = get_test_session
+    yield
+    app.dependency_overrides.clear()
 
 @pytest.fixture(name="client")
 def client_fixture():
     create_db_and_tables()
-    # Ensure app uses the test engine via dependency override
-    app.dependency_overrides[get_session] = get_test_session
     with TestClient(app) as client:
         yield client
     SQLModel.metadata.drop_all(engine)
-    app.dependency_overrides.clear()
 
 def test_full_workflow(client):
     # 1. Setup Project
