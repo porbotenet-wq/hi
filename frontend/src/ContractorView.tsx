@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import axios from "axios";
 
 // API Base URL
@@ -18,8 +18,9 @@ const ContractorView = () => {
   const [selectedWork, setSelectedWork] = useState<WorkItem | null>(null);
   const [volume, setVolume] = useState("");
   const [photoUrl, setPhotoUrl] = useState("");
-  const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+
+  const [loading, setLoading] = useState(false);
 
   const fetchWorks = async () => {
     try {
@@ -72,9 +73,10 @@ const ContractorView = () => {
             />
             <button
               onClick={fetchWorks}
+              disabled={loading}
               className="bg-blue-600 text-white px-4 py-2 rounded"
             >
-              Login
+              {loading ? "Loading..." : "Login"}
             </button>
           </div>
         </div>
