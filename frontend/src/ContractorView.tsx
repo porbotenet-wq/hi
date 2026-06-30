@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
 import axios from "axios";
 
 // API Base URL
@@ -18,7 +19,7 @@ const ContractorView = () => {
   const [selectedWork, setSelectedWork] = useState<WorkItem | null>(null);
   const [volume, setVolume] = useState("");
   const [photoUrl, setPhotoUrl] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
   const fetchWorks = async () => {
@@ -33,7 +34,7 @@ const ContractorView = () => {
     }
   };
 
-  const submitReport = async (e: React.FormEvent) => {
+  const submitReport = async (e: FormEvent) => {
     e.preventDefault();
     if (!selectedWork) return;
 
