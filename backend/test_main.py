@@ -21,12 +21,11 @@ def get_test_session():
     with Session(engine) as session:
         yield session
 
-app.dependency_overrides[get_session] = get_test_session
 
-@pytest.fixture(name="client")
+@pytest.fixture(name="client", autouse=True)
 def client_fixture():
     create_db_and_tables()
-    # Ensure app uses the test engine via dependency override
+    # Set up dependency override for test database
     app.dependency_overrides[get_session] = get_test_session
     with TestClient(app) as client:
         yield client
